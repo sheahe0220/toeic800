@@ -168,7 +168,7 @@ function clue(before,p){var m=String(before||"").trim().match(/([A-Za-z']+)\W*$/
 function famList(v){var out=[],seen={};(v.fam||[]).forEach(function(f){var m=String(f).match(/^(.+?)\((\w+)\)$/);if(m){var w=m[1].trim(),p=m[2];out.push({w:w,p:p});seen[w.toLowerCase()]=(seen[w.toLowerCase()]||0)+1}});
   out.forEach(function(x){x.dup=seen[x.w.toLowerCase()]>1});return out}
 function famQ(v){var fl=famList(v).filter(function(x){return !x.dup&&!/\s/.test(x.w)});if(fl.length<3)return null;
-  var ex=String(v.ex||""),re=/[A-Za-z][A-Za-z'-]*/g,tk;
+  var ex=String((exList(v)[0]||{}).ex||""),re=/[A-Za-z][A-Za-z'-]*/g,tk;
   while((tk=re.exec(ex))){var low=tk[0].toLowerCase();
     for(var i=0;i<fl.length;i++){if(isForm(low,fl[i].w.toLowerCase())){
       var m={before:ex.slice(0,tk.index),after:ex.slice(tk.index+tk[0].length),ans:tk[0]};
@@ -252,27 +252,59 @@ function learnCard(){var v=sess.words[sess.i];if(!v){sess.phase="quiz";buildQuiz
   M.append(c);if(S.set.auto)setTimeout(function(){say(v.w)},120);
   foot([h("button",{class:"btn ghost",onclick:quit},"그만"),h("button",{class:"btn",onclick:function(){if(sess.i>0){sess.i--;show()}}},"이전"),h("button",{class:"btn primary",onclick:function(){sess.i++;show();top()}},sess.i+1<sess.words.length?"다음":"퀴즈로")]);
 }
-function exBlock(v){if(!v.ex)return null;var m=mask(v.ex,v.w),p=pk(v.pos);
-  var sent=m?h("span",null,m.before,h("mark",{class:"hl "+p.cls},m.ans),m.after):v.ex;
-  var c=m?clue(m.before,p.k):null;
-  return h("div",{class:"ex",onclick:function(){say(v.ex)}},sent,h("span",{class:"t"},v.exko||""),
-    m?h("div",{class:"why",style:"margin-top:8px;font-family:var(--sans)"},h("b",null,"이 자리:"),(c?pk(v.pos).name+", "+c:"이 문장에서 "+pk(v.pos).name+(pk(v.pos).name==="표현"?"으로":"로")+" 쓰였다")):null)}
+function exBlock(v){var L=exList(v);if(!L.length)return null;var box=h("div"),i=Math.floor(Math.random()*L.length);
+  function draw(){clear(box);var e=L[i],m=mask(e.ex,v.w),p=pk(v.pos);
+    var sent=m?segSpan(m,function(a){return h("mark",{class:"hl "+p.cls},a)}):e.ex;
+    var c=m?clue(m.before,p.k):null;
+    box.append(h("div",{class:"ex",onclick:function(){say(e.ex)}},sent,h("span",{class:"t"},e.exko||""),
+      m?h("div",{class:"why",style:"margin-top:8px;font-family:var(--sans)"},h("b",null,"이 자리:"),(c?pk(v.pos).name+", "+c:"이 문장에서 "+pk(v.pos).name+(pk(v.pos).name==="표현"?"으로":"로")+" 쓰였다")):null));
+    if(L.length>1)box.append(h("button",{class:"btn ghost",style:"margin-top:8px;min-height:38px;font-size:14px",onclick:function(ev){ev.stopPropagation();i=(i+1)%L.length;draw()}},"다른 예문 ("+(i+1)+"/"+L.length+")"))}
+  draw();return box}
 function famBlock(v){var fl=famList(v);if(fl.length<2)return null;
   return h("div",null,h("div",{class:"qtype"},"같은 집안 단어 (품사가 다르면 들어가는 자리도 다르다)"),
     h("div",{class:"fam"},fl.map(function(x){return h("div",{class:x.w.toLowerCase()===v.w.toLowerCase()?"me":null},pkTag(x.p),x.w)})))}
 function samePos(v){return V.filter(function(x){return x.pos===v.pos&&x.w!==v.w})}
 function pick3(pool,v,key){var o=[v],t=0;while(o.length<4&&t<300){var c=pool[Math.floor(Math.random()*pool.length)];t++;if(!c||o.some(function(x){return x[key]===c[key]||x.w===c.w}))continue;o.push(c)}return shuffle(o)}
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
-function mask(ex,w){if(!ex)return null;var parts=w.replace(/[~()]/g," ").trim().split(/\s+/).filter(Boolean);if(!parts.length)return null;
+// v3: examples can be many (old string form still works)
+function exList(v){var L=[];if(Array.isArray(v.ex))v.ex.forEach(function(e){if(typeof e==="string")L.push({ex:e,exko:""});else if(e&&e.ex)L.push(e)});else if(v.ex)L.push({ex:String(v.ex),exko:v.exko||""});
+  (v.more||[]).forEach(function(e){if(e&&e.ex)L.push(e)});return L}
+var IRR={be:"am is are was were been being",have:"has had having",do:"does did done doing",go:"goes went gone going",take:"takes took taken taking",make:"makes made making",give:"gives gave given giving",get:"gets got gotten getting",come:"comes came coming",bring:"brings brought bringing",buy:"buys bought buying",build:"builds built building",keep:"keeps kept keeping",hold:"holds held holding",put:"puts putting",set:"sets setting",run:"runs ran running",feel:"feels felt feeling",find:"finds found finding",throw:"throws threw thrown throwing",wind:"winds wound winding",lay:"lays laid laying",lead:"leads led leading",leave:"leaves left leaving",pay:"pays paid paying",send:"sends sent sending",spend:"spends spent spending",think:"thinks thought thinking",tell:"tells told telling",say:"says said saying",see:"sees saw seen seeing",sell:"sells sold selling",stand:"stands stood standing",break:"breaks broke broken breaking",cut:"cuts cutting",fall:"falls fell fallen falling",grow:"grows grew grown growing",hang:"hangs hung hanging",know:"knows knew known knowing",lose:"loses lost losing",meet:"meets met meeting",rise:"rises rose risen rising",seek:"seeks sought seeking",shut:"shuts shutting",sit:"sits sat sitting",speak:"speaks spoke spoken speaking",teach:"teaches taught teaching",write:"writes wrote written writing",wear:"wears wore worn wearing",win:"wins won winning",draw:"draws drew drawn drawing",drive:"drives drove driven driving",choose:"chooses chose chosen choosing",forbid:"forbids forbade forbidden forbidding",deal:"deals dealt dealing",begin:"begins began begun beginning",catch:"catches caught catching",hear:"hears heard hearing",mean:"means meant meaning",ride:"rides rode ridden riding",shake:"shakes shook shaken shaking",strike:"strikes struck striking",fly:"flies flew flown flying",lend:"lends lent lending",bear:"bears bore borne born bearing",bid:"bids bidding",freeze:"freezes froze frozen freezing",hide:"hides hid hidden hiding",light:"lights lit lighted lighting",sink:"sinks sank sunk sinking",steal:"steals stole stolen stealing",stick:"sticks stuck sticking",sweep:"sweeps swept sweeping",tear:"tears tore torn tearing",wake:"wakes woke woken waking",arise:"arises arose arisen arising",swear:"swears swore sworn swearing",let:"lets letting",hit:"hits hitting",read:"reads reading",spread:"spreads spreading",cost:"costs costing",shoot:"shoots shot shooting",sleep:"sleeps slept sleeping",forget:"forgets forgot forgotten forgetting",understand:"understands understood understanding",forecast:"forecasts forecasting forecasted",child:"children",person:"people",analysis:"analyses",criterion:"criteria",medium:"media",basis:"bases",crisis:"crises"};
+var SLOT={sb:1,sth:1,somebody:1,someone:1,"one's":1,oneself:1,ing:1,"-ing":1,"~":1,"...":1};
+function wforms(w){w=w.toLowerCase();if(w==="a"||w==="an")return ["a","an"];if(w.length<=2&&!IRR[w])return [w];var f=[w,w+"s",w+"es",w+"d",w+"ed",w+"ing",w+"er",w+"ers",w+"ly"],b=w.replace(/e$/,"");f.push(b+"ing",b+"ed",b+"er",b+"ers");
+  if(/[^aeiou]y$/.test(w)){var y=w.slice(0,-1);f.push(y+"ies",y+"ied",y+"ier",y+"ily")}if(/ie$/.test(w))f.push(w.slice(0,-2)+"ying");
+  if(/[aeiou][^aeiouwxy]$/.test(w)){var l=w.slice(-1);f.push(w+l+"ed",w+l+"ing",w+l+"er")}
+  Object.keys(IRR).forEach(function(k){var L=IRR[k].split(" ");if(w===k)f=f.concat(L);else if(w.length-k.length>=2&&w.slice(-k.length)===k){var p=w.slice(0,w.length-k.length);L.forEach(function(x){f.push(p+x)})}if(L.indexOf(w)>=0)f=f.concat([k],L)});return f}
+// headword parts: quoted notes like ('much') dropped; (of) style words kept when keepOpt; A / B are slots
+function headParts(w,keepOpt){var s=String(w).replace(/\(\s*'[^)]*\)/g," ");if(!keepOpt)s=s.replace(/\([^)]*\)/g," ");s=s.replace(/[()~]/g," ");
+  return s.split(/\s+/).map(function(x){return x.replace(/^-+/,"").replace(/\u00e9/g,"e")}).filter(function(x){return x&&!SLOT[x.toLowerCase()]&&x!=="A"&&x!=="B"})}
+function maskOld(ex,w){var parts=w.replace(/[~()]/g," ").trim().split(/\s+/).filter(Boolean);if(!parts.length)return null;
   var first=parts[0],stem=first.length>4?first.replace(/(e|y)$/,""):first;
   var re=new RegExp("\\b("+esc(stem)+"[a-z]*"+(parts.length>1?"\\s+"+parts.slice(1).map(esc).join("\\s+"):"")+")\\b","i");var m=ex.match(re);
-  if(!m)return null;return{before:ex.slice(0,m.index),after:ex.slice(m.index+m[0].length),ans:m[0]}}
-function makeQ(v){var types=["meaning","reverse"];if(mask(v.ex,v.w))types.push("blank","blank");if(canSpeak())types.push("listen");
+  if(!m)return null;return{before:ex.slice(0,m.index),after:ex.slice(m.index+m[0].length),ans:m[0],segs:[ex.slice(0,m.index),m[0],ex.slice(m.index+m[0].length)]}}
+function mask(ex,w){if(!ex)return null;ex=String(ex);var cands=[w].concat(/\//.test(w)?altHeads(w):[]),a;
+  for(var c=0;c<cands.length;c++){a=maskParts(ex,headParts(cands[c],true))||maskParts(ex,headParts(cands[c],false));if(a)return a}
+  return maskOld(ex,w)}
+// "there is/are" -> "there is", "there are"; "a good/great deal" -> "a good deal", "a great deal"
+function altHeads(w){var s=String(w).replace(/\(\s*'[^)]*\)/g," ").trim(),m=s.match(/^(.*?)(\S+)\/(\S+)(.*)$/);return m?[m[1]+m[2]+m[4],m[1]+m[3]+m[4]]:[]}
+function maskParts(ex,parts){if(!parts.length)return null;
+  var re=/[A-Za-z\u00c0-\u00ff][A-Za-z\u00c0-\u00ff']*/g,tk,T=[];while((tk=re.exec(ex))){T.push({s:tk.index,e:tk.index+tk[0].length,t:tk[0].toLowerCase().replace(/'s$/,"").replace(/\u00e9/g,"e")})}
+  var F=parts.map(wforms);
+  for(var i=0;i<T.length;i++){if(F[0].indexOf(T[i].t)<0)continue;var idx=[i],ok=true;
+    for(var p=1;p<F.length;p++){var prev=idx[idx.length-1],hit=-1;for(var j=prev+1;j<=Math.min(T.length-1,prev+4);j++){if(F[p].indexOf(T[j].t)>=0){hit=j;break}}if(hit<0){ok=false;break}idx.push(hit)}
+    if(!ok)continue;
+    var groups=[[idx[0],idx[0]]];for(var g=1;g<idx.length;g++){var last=groups[groups.length-1];if(idx[g]===last[1]+1)last[1]=idx[g];else groups.push([idx[g],idx[g]])}
+    var segs=[],pos=0;groups.forEach(function(gr){segs.push(ex.slice(pos,T[gr[0]].s));segs.push(ex.slice(T[gr[0]].s,T[gr[1]].e));pos=T[gr[1]].e});segs.push(ex.slice(pos));
+    return{before:segs[0],after:segs[segs.length-1],ans:segs.filter(function(x,k){return k%2===1}).join(" ... "),segs:segs}}
+  return null}
+function segSpan(m,mk){return h("span",null,m.segs.map(function(s,k){return k%2===1?mk(s):s}))}
+function pickBlank(v){var es=shuffle(exList(v));for(var k=0;k<es.length;k++){var m=mask(es[k].ex,v.w);if(m)return{e:es[k],m:m}}return null}
+function makeQ(v){var types=["meaning","reverse"],pb=pickBlank(v),E=exList(v),e0=E.length?E[Math.floor(Math.random()*E.length)]:null;if(pb)types.push("blank","blank");if(canSpeak())types.push("listen");
   var fq=famQ(v);if(fq){types.push("family","family","family");}
   var t=types[Math.floor(Math.random()*types.length)];if(t==="family")return fq;var pool=samePos(v);if(pool.length<20)pool=V;
-  if(t==="reverse"){var o=pick3(pool,v,"w");return{v:v,t:t,o:o.map(function(x){return x.w}),a:o.indexOf(v)}}
-  if(t==="blank"){var m=mask(v.ex,v.w);var o2=pick3(pool,v,"w");return{v:v,t:t,m:m,o:o2.map(function(x){return x.w}),a:o2.indexOf(v)}}
-  var o3=pick3(pool,v,"ko");return{v:v,t:t,o:o3.map(function(x){return x.ko}),a:o3.indexOf(v)}}
+  if(t==="reverse"){var o=pick3(pool,v,"w");return{v:v,t:t,e:e0,o:o.map(function(x){return x.w}),a:o.indexOf(v)}}
+  if(t==="blank"){var o2=pick3(pool,v,"w");return{v:v,t:t,m:pb.m,e:pb.e,o:o2.map(function(x){return x.w}),a:o2.indexOf(v)}}
+  var o3=pick3(pool,v,"ko");return{v:v,t:t,e:e0,o:o3.map(function(x){return x.ko}),a:o3.indexOf(v)}}
 var LBL={meaning:"뜻 고르기",reverse:"영어 고르기",blank:"예문 빈칸",listen:"듣고 뜻 고르기",family:"품사 고르기 (토익 Part 5 형식)"};
 function quizCard(){var q=sess.q[0],v=q.v,ans=null;var done=sess.total-sess.q.length;
   var c=h("div",{class:"card wcard"},head(done,sess.total,LBL[q.t]+(sess.first[v.w]===false?" · 다시":"")));
@@ -280,7 +312,7 @@ function quizCard(){var q=sess.q[0],v=q.v,ans=null;var done=sess.total-sess.q.le
   if(q.t==="listen")c.append(h("div",{class:"row"},h("button",{class:"btn navy",onclick:function(){say(v.w)}},"▶ 다시 듣기"),h("span",{class:"muted"},"들리는 단어의 뜻")));
   if(q.t==="reverse")c.append(h("div",{class:"prompt"},v.ko),h("span",{class:"pos"},v.pos));
   if(q.t==="family")c.append(h("div",{class:"prompt sent"},q.m.before,h("span",{class:"blank"}," "),q.m.after),h("div",{class:"muted"},"같은 집안 단어 중 빈칸 자리에 맞는 품사를 고르세요. 빈칸 앞뒤 단어가 단서입니다."));
-  if(q.t==="blank")c.append(h("div",{class:"prompt sent"},q.m.before,h("span",{class:"blank"}," "),q.m.after),h("div",{class:"muted"},"알맞은 단어를 고르세요(빈칸에는 형태가 바뀌어 들어갈 수 있음)"));
+  if(q.t==="blank")c.append(h("div",{class:"prompt sent"},segSpan(q.m,function(){return h("span",{class:"blank"}," ")})),h("div",{class:"muted"},"알맞은 단어를 고르세요(빈칸에는 형태가 바뀌어 들어갈 수 있음)"));
   var opts=h("div",{class:"opts"});var en=q.t==="reverse"||q.t==="blank"||q.t==="family";
   var btns=q.o.map(function(o,k){return h("button",{class:"opt"+(en?" en":""),onclick:function(){choose(k)}},h("span",{class:"n"},k+1),o,q.t==="family"?h("span",{class:"pk-tagslot",hidden:true}):null)});
   btns.forEach(function(b){opts.append(b)});c.append(opts);var fbBox=h("div");c.append(fbBox);M.append(c);
@@ -297,7 +329,7 @@ function quizCard(){var q=sess.q[0],v=q.v,ans=null;var done=sess.total-sess.q.le
         h("div",{class:"muted",style:"margin-top:4px"},RULE[hp.k]||""),v.exko?h("div",{class:"muted",style:"margin-top:4px"},v.exko):null));
       sess.q.shift();if(!ok){sess.q.splice(Math.min(3,sess.q.length),0,makeQ(v))}
       foot([h("button",{class:"btn ghost",onclick:quit},"그만"),h("button",{class:"btn primary",id:"nx",onclick:function(){show();top()}},sess.q.length?"다음":"결과 보기")]);return}
-    fbBox.append(h("div",{class:"fb "+(ok?"ok":"no")},h("b",null,ok?"맞았습니다":"정답: "+q.o[q.a]),h("div",null,v.w+" · "+v.ko),v.ex?h("div",{class:"muted",style:"margin-top:4px"},q.t==="blank"?(v.exko||""):v.ex):null));
+    fbBox.append(h("div",{class:"fb "+(ok?"ok":"no")},h("b",null,ok?"맞았습니다":"정답: "+q.o[q.a]),h("div",null,v.w+" · "+v.ko),q.e?h("div",{class:"muted",style:"margin-top:4px"},q.t==="blank"?(q.e.exko||""):q.e.ex):null));
     if(!ok)say(v.w);
     sess.q.shift();if(!ok){var again=makeQ(v);sess.q.splice(Math.min(3,sess.q.length),0,again)}
     foot([h("button",{class:"btn ghost",onclick:quit},"그만"),h("button",{class:"btn primary",id:"nx",onclick:function(){show();top()}},sess.q.length?"다음":"결과 보기")]);
