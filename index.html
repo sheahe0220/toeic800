@@ -275,7 +275,7 @@ ol.steps li::before{content:counter(st);width:24px;height:24px;border-radius:99p
 
 </style>
 
-<script src="data/bank_v2.js?v=0c5adfb075"></script>
+<script src="data/bank_v2.js?v=470a7b1d81"></script>
 <script>
 /* Standalone runtime for the GitHub Pages build (2026-11-19).
    The app was written for claude.ai, where window.claude.use("db") gives a synced store.
@@ -358,6 +358,7 @@ ol.steps li::before{content:counter(st);width:24px;height:24px;border-radius:99p
 })();
 
 </script>
+<style>.seg{flex-wrap:wrap;max-width:100%}.lessonlist{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}.lessonlist button{min-width:0}</style>
 </head>
 <body>
 <div class="wrap">
@@ -700,7 +701,7 @@ function renderQuestion(root){
     lis.append(playBtn,wave,spd,h("span",{class:"muted"},"질문과 (A)(B)(C) 세 응답을 듣고 고르세요. 글자는 답한 뒤에 보입니다."));
     card.append(lis);
     if(!canSpeak())card.append(h("p",{class:"muted"},"이 브라우저는 음성 읽기를 지원하지 않아 글자로 보여 줍니다."));
-    function play(){wave.hidden=false;speakSeq([it.q,"A. "+it.o[0],"B. "+it.o[1],"C. "+it.o[2]],function(){wave.hidden=true})}
+    function play(){wave.hidden=false;var qs=/[13579]$/.test(String(it.id||""))?"W":"M",as=qs==="W"?"M":"W";speakScript([{sp:qs,t:it.q},{sp:as,t:"A. "+it.o[0]},{sp:as,t:"B. "+it.o[1]},{sp:as,t:"C. "+it.o[2]}],function(){wave.hidden=true})}
     if(!ss.answered)setTimeout(play,250);
     if(ss.answered||!canSpeak())card.append(h("div",{class:"stem"},it.q));
   } else card.append(h("div",{class:"stem"},renderStem(it.q)));
@@ -1182,7 +1183,7 @@ function voiceFor(sp){var vs=voicesEn();if(!vs.length)return null;var female=vs.
   var two=/2$/.test(sp);if(/^(W|F)/i.test(sp))return (two&&female[1])||female[0]||null;if(/^M/i.test(sp))return (two&&male[1])||male[0]||null;return vs[0]}
 function speakScript(lines,done){if(!canSpeak()){done&&done();return}try{speechSynthesis.cancel()}catch(e){}var i=0;
   (function next(){if(i>=lines.length){done&&done();return}var L=lines[i++];var u=new SpeechSynthesisUtterance(String(L.t||""));u.lang="en-US";u.rate=RATE;var v=voiceFor(L.sp||"");if(v)u.voice=v;
-    var sp=L.sp||"",two=/2$/.test(sp);if(/^(W|F)/i.test(sp)){if(!v)u.pitch=two?1.15:1.35;else if(two&&v===voiceFor("W"))u.pitch=1.2}else if(/^M/i.test(sp)){if(!v)u.pitch=two?0.95:0.75;else if(two&&v===voiceFor("M"))u.pitch=0.8}u.onend=function(){setTimeout(next,350)};u.onerror=function(){next()};try{speechSynthesis.speak(u)}catch(e){done&&done()}})()}
+    var sp=L.sp||"",two=/2$/.test(sp);if(/^(W|F)/i.test(sp)){if(!v)u.pitch=two?1.15:1.35;else if(two&&v===voiceFor("W")){u.pitch=1.4;u.rate=RATE*1.06}}else if(/^M/i.test(sp)){if(!v)u.pitch=two?0.95:0.75;else if(two&&v===voiceFor("M")){u.pitch=0.62;u.rate=RATE*0.92}}u.onend=function(){setTimeout(next,350)};u.onerror=function(){next()};try{speechSynthesis.speak(u)}catch(e){done&&done()}})()}
 
 function render(){
   Array.prototype.forEach.call($("tabs").children,function(b){b.setAttribute("aria-selected",b.dataset.v===S.view?"true":"false")});
