@@ -653,9 +653,8 @@ function viewDrill(root){
   ["골고루","품사 자리","동사 시제 · 태","전치사 vs 접속사","관계사 · 대명사","어휘(비즈니스)","문장 삽입","의도 파악 · 추론"].forEach(function(t){focus.append(h("option",{value:t},t))});
   gen.append(h("div",{class:"row",style:"margin-bottom:8px"},h("span",{class:"muted"},"집중 유형"),focus),row,out);
   if(!S.sample)gen.append(h("p",{class:"muted"},"이 사이트판은 문제 은행에서 풉니다(새 문제 만들기는 claude.ai 판에만 있습니다)."));
-  root.append(gen);
   var gcount={};S.gen.forEach(function(g){gcount[g.part]=(gcount[g.part]||0)+(g.items||[]).length});
-  root.append(h("p",{class:"muted"},"지금까지 만든 문제: "+["P2","P3","P4","P5","P6","P7"].map(function(p){return p.replace("P","Part ")+" "+(gcount[p]||0)}).join(" · ")));
+  void(h("p",{class:"muted"},"지금까지 만든 문제: "+["P2","P3","P4","P5","P6","P7"].map(function(p){return p.replace("P","Part ")+" "+(gcount[p]||0)}).join(" · ")));
 }
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function pickItems(parts,minutes,onlyIds){
