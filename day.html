@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>토익 당일 보기</title>
+<style>
+/* TOEIC day-of sheet (2026-11-29, 영어4): schedule of the morning test, what to bring, time plan,
+   one line per part, last Part 5 rules, and the words that appeared in two or more recent tests.
+   Facts: 01_조사\T1_시험구조_경향_일정.md Q1 · Q5 (한국TOEIC위원회 수험자가이드 · 시험관리규정).
+   Words: 01_조사\T9_최신빈출_단어표현_v1.csv rows with two or more test dates (filled in by build_site_v18). */
+:root{--bg:#f0f0f3;--surface:#fcfcfd;--sunk:#e8e8ec;--line:#d9d9e0;--ink:#1c2024;--ink-2:#60646c;--accent-solid:#cc4e00;--accent-ink:#fff;
+  --ok:#218358;--ok-bg:#e6f6eb;--no:#ce2c31;--no-bg:#feebec;--navy:#3a5bc7;--warn-bg:#fff1e6;
+  --sans:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111113;--surface:#18191b;--sunk:#212225;--line:#363a3f;--ink:#edeef0;--ink-2:#b0b4ba;--accent-solid:#f76b15;--accent-ink:#17120e;
+  --ok:#3dd68c;--ok-bg:#132d21;--no:#ff9592;--no-bg:#3b1219;--navy:#9eb1ff;--warn-bg:#2e1d10;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 0 10px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+header a{color:var(--navy);text-decoration:none;font-size:14.5px}
+nav.toc{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+nav.toc a{white-space:nowrap;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--ink);text-decoration:none;background:var(--surface)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px;scroll-margin-top:110px}
+h2{font-size:19px;margin:0 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--ink-2);font-size:14.5px}
+.en{font-family:var(--serif);font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--ink-2);border-top:0}
+td.t{white-space:nowrap;font-family:var(--mono);font-size:14px}
+tr.key td{font-weight:700}
+.warn{background:var(--warn-bg);border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:600}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{border-top:1px solid var(--line);padding:8px 0}
+ul.chk li:first-child{border-top:0}
+ul.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.chk input{width:20px;height:20px;margin-top:3px;flex:none}
+.part{border-top:1px solid var(--line);padding:10px 0}
+.part:first-of-type{border-top:0;padding-top:2px}
+.part b{display:inline-block;min-width:58px}
+.rule{border-top:1px solid var(--line);padding:10px 0}
+.rule:first-of-type{border-top:0;padding-top:2px}
+.rule .t{font-weight:700}
+.ex{font-family:var(--serif);font-size:16.5px;background:var(--sunk);border-radius:10px;padding:6px 12px;margin-top:4px}
+.ex u{text-decoration:none;border-bottom:3px solid var(--accent-solid);font-weight:700}
+.wtools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:600;color:inherit}
+.btn[aria-pressed="true"]{background:var(--accent-solid);border-color:var(--accent-solid);color:var(--accent-ink)}
+.words td.w{font-family:var(--serif);font-size:16.5px;font-weight:600}
+.words td.p{color:var(--ink-2);font-size:13.5px;white-space:nowrap}
+.hide-mean .words td.m{color:transparent;background:var(--sunk);border-radius:6px;cursor:pointer}
+.hide-mean .words td.m.show{color:inherit;background:transparent}
+</style>
+<style>.xswitch{display:inline-flex;flex:none;height:36px;border:1px solid #d9d9e0;border-radius:999px;overflow:hidden;vertical-align:middle;margin-left:auto}.xswitch a{display:flex;align-items:center;justify-content:center;min-width:56px;padding:0 14px;font-size:16px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;color:#60646c}.xswitch a+a{border-left:1px solid #d9d9e0}.xswitch a[aria-current]{background:#3e63dd;color:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .xswitch{border-color:#363a3f}:root:not([data-theme="light"]) .xswitch a{color:#b0b4ba}:root:not([data-theme="light"]) .xswitch a+a{border-left-color:#363a3f}:root:not([data-theme="light"]) .xswitch a[aria-current]{background:#9eb1ff;color:#11131f}}:root[data-theme="dark"] .xswitch{border-color:#363a3f}:root[data-theme="dark"] .xswitch a{color:#b0b4ba}:root[data-theme="dark"] .xswitch a+a{border-left-color:#363a3f}:root[data-theme="dark"] .xswitch a[aria-current]{background:#9eb1ff;color:#11131f}header{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="./">← 토익 앱</a><h1>토익 당일 보기</h1><span class="xswitch" role="navigation" aria-label="토익 · 오픽 바꾸기"><a href="https://sheahe0220.github.io/opic/">오픽</a><a href="./" aria-current="page">토익</a></span></header>
+<nav class="toc"><a href="#time">오늘 일정</a><a href="#bring">준비물</a><a href="#plan">시간 배분</a><a href="#parts">파트별 한 줄</a><a href="#p5">Part 5 규칙</a><a href="#words">빈출 단어</a></nav>
+
+<section id="time">
+<h2>오늘 일정 (정기시험 오전)</h2>
+<div class="warn">09:20 까지 입실. 09:50 부터는 들어갈 수 없습니다.</div>
+<table>
+<tr><th>시각</th><th>진행</th></tr>
+<tr><td class="t">09:20</td><td>입실 마감</td></tr>
+<tr><td class="t">09:30-09:45</td><td>답안지 작성 안내</td></tr>
+<tr><td class="t">09:45-09:50</td><td>휴식(화장실은 이때)</td></tr>
+<tr><td class="t">09:50-10:05</td><td>신분 확인, 휴대폰 제출, 방송 점검</td></tr>
+<tr><td class="t">10:05-10:10</td><td>문제지 배부, 파본 확인</td></tr>
+<tr class="key"><td class="t">10:10-10:55</td><td>LC 듣기 100문항, 약 45분</td></tr>
+<tr class="key"><td class="t">10:55-12:10</td><td>RC 읽기 100문항, 75분</td></tr>
+</table>
+<p class="muted" style="margin-top:8px">시험 중 화장실은 원칙적으로 안 되고, 다녀오면 그 시간도 시험 시간에 들어갑니다. 방송 문제로 일정이 바뀌어도 끝난 뒤 따로 마킹 시간을 주지 않습니다. 출처: 한국TOEIC위원회 수험자가이드 · 시험관리규정.</p>
+</section>
+
+<section id="bring">
+<h2>준비물</h2>
+<ul class="chk">
+<li><label><input type="checkbox"><span><b>규정 신분증</b>: 주민등록증, 운전면허증, 유효기간 안의 여권 등. 모바일 주민등록증 · 운전면허증도 됩니다. <b>학생증은 안 됩니다.</b></span></label></li>
+<li><label><input type="checkbox"><span><b>연필</b> 여러 자루. 볼펜 · 사인펜은 안 됩니다.</span></label></li>
+<li><label><input type="checkbox"><span><b>지우개</b>. 마킹을 고칠 때 깨끗이 지웁니다(판독은 기계가 합니다).</span></label></li>
+<li><label><input type="checkbox"><span><b>아날로그 손목시계</b>. 전자식은 안 됩니다.</span></label></li>
+<li><label><input type="checkbox"><span><b>수험번호</b>와 시험장 위치, 가는 길.</span></label></li>
+</ul>
+</section>
+
+<section id="plan">
+<h2>시간 배분</h2>
+<p><b>LC</b> 는 방송을 따라갑니다. 파트 설명(Directions)이 나오는 동안 다음 문제의 질문과 보기를 먼저 읽어 둡니다. 놓친 문제는 바로 찍고 다음 문제로 넘어갑니다.</p>
+<table>
+<tr><th>RC</th><th>문항</th><th>쓸 시간</th></tr>
+<tr><td>Part 5</td><td>30</td><td class="t">10분</td></tr>
+<tr><td>Part 6</td><td>16</td><td class="t">8분</td></tr>
+<tr><td>Part 7</td><td>54</td><td class="t">54분</td></tr>
+<tr><td>마킹 · 여유</td><td></td><td class="t">3분</td></tr>
+</table>
+<p class="muted" style="margin-top:8px">800점 목표 기준입니다. 한국토익위원회 블로그(토익스토리)는 700-800점 목표면 Part 5 · 6 을 각 10분 안에 끝내고 Part 7 에 나머지를 쓰라고 권합니다. 11:15 쯤에는 Part 7 을 시작하고 있어야 합니다. 마지막 5분이 남으면 안 푼 문제부터 모두 마킹합니다(틀려도 감점이 없습니다).</p>
+</section>
+
+<section id="parts">
+<h2>파트별 한 줄</h2>
+<div class="part"><b>Part 1</b> 사진 6문항. 사람의 동작인지 상태인지 가립니다. <span class="en">is putting on</span>(입는 중) 과 <span class="en">is wearing</span>(입은 상태) 은 다릅니다. 사진에 없는 것은 지웁니다.</div>
+<div class="part"><b>Part 2</b> 응답 25문항. 첫 의문사(When · Where · Who · Why · How)를 놓치지 않습니다. "모르겠다", "확인해 볼게요" 같은 돌려 말하는 답이 정답인 경우가 많고, 질문의 단어를 그대로 되풀이하는 보기는 함정인 때가 많습니다.</div>
+<div class="part"><b>Part 3</b> 대화 13세트. 듣기 전에 세 질문을 먼저 읽고, 누가(남자 · 여자) 말한 것을 묻는지 표시합니다. 첫 문항은 대개 대화 앞부분에서, 마지막 문항(다음에 할 일 · 요청)은 끝부분에서 나옵니다.</div>
+<div class="part"><b>Part 4</b> 담화 10세트. 첫 두 문장에서 장소와 말하는 사람을 잡습니다. 시각 자료 문항은 보기에 없는 칸(시간 · 층 · 이름)을 들어야 풀립니다.</div>
+<div class="part"><b>Part 5</b> 빈칸 30문항. 보기 네 개가 같은 낱말의 변형이면 문장을 다 읽지 말고 빈칸 앞뒤만 보고 품사 자리로 풉니다. 뜻이 다른 낱말 넷이면 해석합니다.</div>
+<div class="part"><b>Part 6</b> 장문 4지문. 문장 삽입 문항은 앞뒤 문장과 이어지는 낱말(this, these, also, however)을 봅니다. 시제는 지문 전체의 시점에 맞춥니다.</div>
+<div class="part"><b>Part 7</b> 독해 54문항. 질문을 먼저 읽고 지문에서 근거 줄을 찾습니다. 이중 · 삼중 지문은 두 글을 이어야 풀리는 문항이 세트마다 하나둘 있습니다. 한 문제에 오래 붙잡히지 않습니다.</div>
+</section>
+
+<section id="p5">
+<h2>Part 5 마지막 점검</h2>
+<div class="rule"><div class="t">관사 · 소유격 뒤, 형용사 앞뒤의 빈칸은 명사</div><div class="ex">Please submit your <u>application</u> by Friday.</div></div>
+<div class="rule"><div class="t">be 동사와 명사 사이, 명사 바로 앞은 형용사</div><div class="ex">The new system is highly <u>efficient</u>.</div></div>
+<div class="rule"><div class="t">동사 · 형용사 · 문장 전체를 꾸미면 부사</div><div class="ex">Sales increased <u>significantly</u> last quarter.</div></div>
+<div class="rule"><div class="t">빈칸 뒤에 명사(구)만 있으면 전치사, 주어와 동사가 있으면 접속사</div><div class="ex"><u>Despite</u> the rain, the event was held. / <u>Although</u> it rained, the event was held.</div></div>
+<div class="rule"><div class="t">동사는 수 · 태 · 시제 순으로 거릅니다</div><div class="ex">The reports <u>were reviewed</u> by the manager yesterday.</div></div>
+<div class="rule"><div class="t">사람이 주어이고 감정이면 -ed, 감정을 일으키면 -ing</div><div class="ex">We were <u>impressed</u> by the <u>impressive</u> results.</div></div>
+<p class="muted" style="margin-top:8px">더 자세한 것은 <a href="rules.html" style="color:var(--navy)">기초 규칙</a> 에 있습니다.</p>
+</section>
+
+<section id="words">
+<h2>최근 두 번 이상 나온 단어</h2>
+<p class="muted">2026-09 에서 11 월 정기시험 6 회의 기출 단어 가운데, 두 회차 이상 나온 것입니다(해커스 기출단어 공개 목록을 모은 표). 78 개, 많이 나온 순.</p>
+<div class="wtools"><button class="btn" id="hideBtn" aria-pressed="false">뜻 가리기</button></div>
+<table class="words"><tr><th>단어</th><th>품사</th><th>뜻</th></tr>
+<tr><td class="w">equipment</td><td class="p">명사</td><td class="m">용품, 장비</td></tr>
+<tr><td class="w">assignment</td><td class="p">명사</td><td class="m">업무, 과제</td></tr>
+<tr><td class="w">confirm</td><td class="p">동사</td><td class="m">확인해 주다, 확정하다</td></tr>
+<tr><td class="w">estimate</td><td class="p">명사</td><td class="m">견적서 / 견적서, 추정</td></tr>
+<tr><td class="w">expense</td><td class="p">명사</td><td class="m">비용</td></tr>
+<tr><td class="w">extend</td><td class="p">동사</td><td class="m">연장하다, 확대하다</td></tr>
+<tr><td class="w">host</td><td class="p">동사</td><td class="m">주최하다 / 진행자</td></tr>
+<tr><td class="w">inspect</td><td class="p">동사</td><td class="m">시찰하다, 면밀하게 살피다</td></tr>
+<tr><td class="w">offer</td><td class="p">동사</td><td class="m">제공하다; n. 제안</td></tr>
+<tr><td class="w">prompt</td><td class="p">형용사</td><td class="m">신속한, 즉각적인 / 입력 안내 표시</td></tr>
+<tr><td class="w">regulation</td><td class="p">명사</td><td class="m">규정, 규제</td></tr>
+<tr><td class="w">replace</td><td class="p">동사</td><td class="m">대체하다 / 교체하다, 대체하다</td></tr>
+<tr><td class="w">accurate</td><td class="p">형용사</td><td class="m">정확한</td></tr>
+<tr><td class="w">acquire</td><td class="p">동사</td><td class="m">습득하다, 얻다</td></tr>
+<tr><td class="w">agenda</td><td class="p">명사</td><td class="m">안건, 의제</td></tr>
+<tr><td class="w">analysis</td><td class="p">명사</td><td class="m">분석</td></tr>
+<tr><td class="w">announce</td><td class="p">동사</td><td class="m">발표하다, 알리다</td></tr>
+<tr><td class="w">announcement</td><td class="p">명사</td><td class="m">발표, 공표</td></tr>
+<tr><td class="w">annual</td><td class="p">형용사</td><td class="m">연례의, 매년의</td></tr>
+<tr><td class="w">arrange</td><td class="p">동사</td><td class="m">준비하다, 마련하다</td></tr>
+<tr><td class="w">arrangement</td><td class="p">명사</td><td class="m">준비, 마련</td></tr>
+<tr><td class="w">assistant</td><td class="p">명사</td><td class="m">조수, 보조원</td></tr>
+<tr><td class="w">be filled with</td><td class="p">구</td><td class="m">…로 가득 차다 / …으로 가득 차 있다</td></tr>
+<tr><td class="w">benefit</td><td class="p">동사</td><td class="m">…에 도움이 되다; n. 이익</td></tr>
+<tr><td class="w">beverage</td><td class="p">명사</td><td class="m">음료, 마실 것</td></tr>
+<tr><td class="w">budget</td><td class="p">명사</td><td class="m">예산, 경비</td></tr>
+<tr><td class="w">cautiously</td><td class="p">부사</td><td class="m">조심스럽게, 주의해서</td></tr>
+<tr><td class="w">conduct</td><td class="p">동사</td><td class="m">실시하다, 수행하다</td></tr>
+<tr><td class="w">construction site</td><td class="p">구</td><td class="m">공사 현장</td></tr>
+<tr><td class="w">content</td><td class="p">명사</td><td class="m">내용</td></tr>
+<tr><td class="w">decision</td><td class="p">명사</td><td class="m">결정</td></tr>
+<tr><td class="w">ease</td><td class="p">명사</td><td class="m">용이함, 쉬움</td></tr>
+<tr><td class="w">encourage</td><td class="p">동사</td><td class="m">권장하다</td></tr>
+<tr><td class="w">enthusiastically</td><td class="p">부사</td><td class="m">열광적으로, 열중하여</td></tr>
+<tr><td class="w">eventually</td><td class="p">부사</td><td class="m">결국</td></tr>
+<tr><td class="w">financial</td><td class="p">형용사</td><td class="m">재무의, 재정의 / 재정적인, 금융의</td></tr>
+<tr><td class="w">history</td><td class="p">명사</td><td class="m">역사</td></tr>
+<tr><td class="w">immediately</td><td class="p">부사</td><td class="m">바로</td></tr>
+<tr><td class="w">immense</td><td class="p">형용사</td><td class="m">막대한, 거대한 / 엄청난, 어마어마한</td></tr>
+<tr><td class="w">informative</td><td class="p">형용사</td><td class="m">유익한</td></tr>
+<tr><td class="w">intention</td><td class="p">명사</td><td class="m">의도</td></tr>
+<tr><td class="w">justify</td><td class="p">동사</td><td class="m">정당화하다</td></tr>
+<tr><td class="w">lately</td><td class="p">부사</td><td class="m">최근에, 얼마 전에</td></tr>
+<tr><td class="w">location</td><td class="p">명사</td><td class="m">위치, 장소</td></tr>
+<tr><td class="w">maintenance</td><td class="p">명사</td><td class="m">보수 관리, 유지</td></tr>
+<tr><td class="w">mandatory</td><td class="p">형용사</td><td class="m">의무적인, 법에 정해진</td></tr>
+<tr><td class="w">material</td><td class="p">명사</td><td class="m">재료, 물질</td></tr>
+<tr><td class="w">measurement</td><td class="p">명사</td><td class="m">치수, 측정</td></tr>
+<tr><td class="w">notify</td><td class="p">동사</td><td class="m">통지하다, 알리다</td></tr>
+<tr><td class="w">paperwork</td><td class="p">명사</td><td class="m">문서 업무, 서류 작업</td></tr>
+<tr><td class="w">participant</td><td class="p">명사</td><td class="m">참석자</td></tr>
+<tr><td class="w">permit</td><td class="p">명사</td><td class="m">허가</td></tr>
+<tr><td class="w">popularity</td><td class="p">명사</td><td class="m">인기</td></tr>
+<tr><td class="w">postpone</td><td class="p">동사</td><td class="m">연기하다</td></tr>
+<tr><td class="w">present</td><td class="p">동사</td><td class="m">제출하다, 제시하다</td></tr>
+<tr><td class="w">proactively</td><td class="p">부사</td><td class="m">선제적으로</td></tr>
+<tr><td class="w">process</td><td class="p">명사</td><td class="m">절차, 과정</td></tr>
+<tr><td class="w">promptly</td><td class="p">부사</td><td class="m">즉시, 정확히</td></tr>
+<tr><td class="w">provide</td><td class="p">동사</td><td class="m">제공하다</td></tr>
+<tr><td class="w">receipt</td><td class="p">명사</td><td class="m">영수증</td></tr>
+<tr><td class="w">recommend</td><td class="p">동사</td><td class="m">권장하다, 추천하다</td></tr>
+<tr><td class="w">report</td><td class="p">동사</td><td class="m">발표하다, 보고하다; n. 보고서</td></tr>
+<tr><td class="w">reservation</td><td class="p">명사</td><td class="m">예약</td></tr>
+<tr><td class="w">reserve</td><td class="p">동사</td><td class="m">예약하다</td></tr>
+<tr><td class="w">retire</td><td class="p">동사</td><td class="m">은퇴하다, 퇴직하다</td></tr>
+<tr><td class="w">schedule</td><td class="p">동사</td><td class="m">일정을 잡다, 예정하다</td></tr>
+<tr><td class="w">scope</td><td class="p">명사</td><td class="m">영역, 범위</td></tr>
+<tr><td class="w">selection</td><td class="p">명사</td><td class="m">선택권 / 제품군, 선택</td></tr>
+<tr><td class="w">share</td><td class="p">동사</td><td class="m">공유하다, 함께 쓰다</td></tr>
+<tr><td class="w">shelf</td><td class="p">명사</td><td class="m">선반, 책꽂이</td></tr>
+<tr><td class="w">solar panel</td><td class="p">구</td><td class="m">태양 전지판</td></tr>
+<tr><td class="w">specifically</td><td class="p">부사</td><td class="m">특별히, 구체적으로</td></tr>
+<tr><td class="w">store</td><td class="p">동사</td><td class="m">보관하다 / 저장하다; n. 가게, 상점</td></tr>
+<tr><td class="w">subscription</td><td class="p">명사</td><td class="m">구독, 구독료</td></tr>
+<tr><td class="w">task</td><td class="p">명사</td><td class="m">일, 과제</td></tr>
+<tr><td class="w">trade show</td><td class="p">구</td><td class="m">무역 박람회</td></tr>
+<tr><td class="w">upcoming</td><td class="p">형용사</td><td class="m">곧 있을, 다가오는</td></tr>
+<tr><td class="w">verify</td><td class="p">동사</td><td class="m">확인하다, 입증하다</td></tr>
+</table>
+</section>
+</div>
+<script>
+(function(){
+  var b=document.getElementById("hideBtn"),root=document.body;
+  b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on?"true":"false");root.classList.toggle("hide-mean",on);
+    document.querySelectorAll(".words td.m.show").forEach(function(td){td.classList.remove("show")})});
+  document.querySelector(".words").addEventListener("click",function(e){var td=e.target.closest("td.m");if(td&&root.classList.contains("hide-mean"))td.classList.toggle("show")});
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
