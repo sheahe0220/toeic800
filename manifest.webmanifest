@@ -1,6 +1,6 @@
 {
- "name": "토익 800 훈련소",
- "short_name": "토익800",
+ "name": "토익",
+ "short_name": "토익",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
