@@ -101,7 +101,7 @@ mark.hl.pk-n{border-color:var(--pn)}mark.hl.pk-v{border-color:var(--pv)}mark.hl.
   <main id="main"></main>
 </div>
 <div class="foot" id="foot" hidden><div class="in" id="footIn"></div></div>
-<script src="data/vocab.js?v=54914179ee"></script>
+<script src="data/vocab.js?v=9fefc05a67"></script>
 <script>
 "use strict";
 (function(){
@@ -111,7 +111,8 @@ var COURSES=[
  {id:"tsl",name:"토익 빈출",d:"토익 자료에서 많이 나오는 순서 1,250",f:function(v){return v.src==="TSL"},sort:"rank"},
  {id:"phave",name:"구동사",d:"자주 쓰는 구동사 150",f:function(v){return v.src==="PHaVE"},sort:"rank"},
  {id:"phrase",name:"여러 단어 표현",d:"자주 쓰는 표현 448",f:function(v){return v.src==="PHRASE"},sort:"rank"},
- {id:"topic",name:"업무 주제",d:"회의 · 채용 · 구매 같은 장면별 538",f:function(v){return !v.src},sort:"topic"}];
+ {id:"topic",name:"업무 주제",d:"회의 · 채용 · 구매 같은 장면별 538",f:function(v){return !v.src},sort:"topic"},
+ {id:"v300",name:"Voca 보강",d:"토익 Voca 300 에서 더한 94",f:function(v){return v.src==="V300"},sort:"topic"}];
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function addDays(n){var d=new Date();d.setHours(12);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 var S=load();
